@@ -1,3 +1,4 @@
+import LensHud from './components/LensHud'
 import { useState, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Experience from './three/Experience'
@@ -40,6 +41,7 @@ export default function App() {
       <div className="canvas-layer">
         <Experience />
       </div>
+      <LensHud />
 
       <button
         className="eye-btn"
@@ -51,7 +53,7 @@ export default function App() {
       </button>
 
       <p className={`hint ${hidden ? 'show' : ''}`}>drag to rotate · pinch or scroll to zoom</p>
-      
+
       <main className={`content ${hidden ? 'hidden' : ''}`}>
         <Nav />
         <Routes>

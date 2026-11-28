@@ -4,6 +4,7 @@ import { Html, Line } from '@react-three/drei'
 import * as THREE from 'three'
 import Glow from './Glow'
 import { Waves } from './MilkyWay'
+import Earth from './Earth.jsx'
 import { ACCENT } from '../config'
 
 // radius = jarak orbit, size = ukuran planet (tidak sesuai skala),
@@ -21,38 +22,47 @@ const PLANETS = [
 
 function createPlanetTexture(colors, banded = false) {
     const canvas = document.createElement('canvas')
-    canvas.width = 256
-    canvas.height = 128
+    canvas.width = 1024
+    canvas.height = 512
     const ctx = canvas.getContext('2d')
     if (!ctx) return null
 
+    const { width, height } = canvas
+
     ctx.fillStyle = colors[0]
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillRect(0, 0, width, height)
 
     if (banded) {
-        for (let y = 0; y < canvas.height; y += 6) {
-            ctx.fillStyle = y % 12 === 0 ? colors[1] : colors[2]
-            ctx.globalAlpha = 0.38
-            ctx.fillRect(0, y, canvas.width, 4)
+        // Dense, irregular cloud bands give the gas giants a layered look.
+        for (let y = 0; y < height; y += 3) {
+            const wave = Math.sin(y * 0.045) * 15 + Math.sin(y * 0.013) * 30
+            ctx.fillStyle = y % 2 === 0 ? colors[1] : colors[2]
+            ctx.globalAlpha = 0.16 + ((Math.sin(y * 0.08) + 1) * 0.12)
+            ctx.fillRect(wave, y, width - wave, 2 + Math.abs(Math.sin(y * 0.031)) * 3)
         }
         ctx.globalAlpha = 1
+        // A subtle turbulent oval, like a large storm system.
+        ctx.fillStyle = colors[1]
+        ctx.globalAlpha = 0.5
+        ctx.beginPath()
+        ctx.ellipse(width * 0.68, height * 0.61, width * 0.045, height * 0.035, -0.12, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.globalAlpha = 1
     } else {
-        const spots = [
-            [52, 40, 26, colors[1]],
-            [115, 66, 32, colors[1]],
-            [188, 46, 28, colors[2]],
-            [82, 92, 24, colors[2]],
-            [215, 88, 22, colors[1]],
-        ]
-        spots.forEach(([x, y, radius, color]) => {
-            const gradient = ctx.createRadialGradient(x, y, 2, x, y, radius)
+        // Broad mottled terrain, with finer grain to break up the flat color.
+        for (let i = 0; i < 180; i++) {
+            const x = Math.random() * width
+            const y = Math.random() * height
+            const radius = 8 + Math.random() * 75
+            const color = Math.random() > 0.5 ? colors[1] : colors[2]
+            const gradient = ctx.createRadialGradient(x, y, 1, x, y, radius)
             gradient.addColorStop(0, color)
             gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
             ctx.fillStyle = gradient
             ctx.beginPath()
-            ctx.arc(x, y, radius, 0, Math.PI * 2)
+            ctx.ellipse(x, y, radius, radius * (0.35 + Math.random() * 0.5), Math.random() * Math.PI, 0, Math.PI * 2)
             ctx.fill()
-        })
+        }
     }
 
     const texture = new THREE.CanvasTexture(canvas)
@@ -188,7 +198,8 @@ function Planet({ name, radius, size, colors, banded, period, rings, home, showL
     const mesh = useRef()
     const moonRefs = useRef([])
     const initialized = useRef(false)
-    const texture = useMemo(() => createPlanetTexture(colors, banded), [colors, banded])
+    const proceduralTexture = useMemo(() => createPlanetTexture(colors, banded), [colors, banded])
+    const texture = proceduralTexture
     const phase = useMemo(() => Math.random() * Math.PI * 2, []) // posisi awal acak
     const speed = 0.35 / Math.sqrt(period)  // makin lama periodenya, makin lambat
 
@@ -219,10 +230,14 @@ function Planet({ name, radius, size, colors, banded, period, rings, home, showL
             <group ref={orbit}>
                 {/* planet menempel di ujung lengan */}
                 <group position={[radius, 0, 0]}>
-                    <mesh ref={mesh}>
-                        <sphereGeometry args={[size, 32, 32]} />
-                        <meshStandardMaterial map={texture || undefined} roughness={0.72} />
-                    </mesh>
+                    {home ? (
+                        <Earth radius={size} />
+                    ) : (
+                        <mesh ref={mesh}>
+                            <sphereGeometry args={[size, 32, 32]} />
+                            <meshStandardMaterial map={texture || undefined} roughness={0.72} />
+                        </mesh>
+                    )}
 
                     {moons?.map((moon, index) => (
                         <mesh key={`${name}-moon-${index}`} ref={(el) => (moonRefs.current[index] = el)}>
@@ -247,7 +262,6 @@ function Planet({ name, radius, size, colors, banded, period, rings, home, showL
 
                     {home && (
                         <>
-                            <Glow size={size * 4} color={ACCENT} opacity={0.6} />
                             <Waves color={ACCENT} maxRadius={size * 5} count={3} period={3} />
                         </>
                     )}

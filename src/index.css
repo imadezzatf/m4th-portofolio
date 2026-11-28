@@ -477,3 +477,81 @@ p  { font-size: 16px; line-height: 1.75; color: #d6d3cb; }
   .piece-info p { display: none; }
   .eqbars { top: 4px; right: 4px; height: 10px; padding: 3px 4px; }
 }
+/* ===== Lensing: label, deskripsi, grafik ===== */
+.lens-label {
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8d8a84;
+  transition: opacity 0.2s linear;
+}
+
+.lens-hud {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;   /* drag tetap tembus ke adegan 3D */
+}
+.lens-hud.show { opacity: 1; }
+
+.lens-desc {
+  position: fixed;
+  left: 28px;
+  bottom: 26px;
+  z-index: 2;
+  max-width: 290px;
+}
+.lens-desc h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #a19e96;
+}
+.lens-desc p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #8d8a84;
+}
+
+.lens-graph {
+  position: fixed;
+  right: 28px;
+  bottom: 26px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.lens-graph canvas {
+  display: block;
+  width: 170px;
+  height: auto;
+  aspect-ratio: 170 / 92;
+}
+.lens-graph .gy {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #8d8a84;
+}
+.lens-graph .gx {
+  display: block;
+  margin: 4px 0 0 6px;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #8d8a84;
+}
+
+@media (max-width: 640px) {
+  .lens-desc { left: 16px; bottom: 22px; }
+  .lens-desc p { display: none; }
+  .lens-graph { right: 16px; bottom: 76px; }   /* di atas tombol mata */
+  .lens-graph canvas { width: 130px; }
+  .lens-label { font-size: 8px; letter-spacing: 0.14em; }
+}

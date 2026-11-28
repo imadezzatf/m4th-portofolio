@@ -4,8 +4,10 @@ import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { GALAXY_CENTER, SOLAR_CENTER, WRITING_CENTER } from '../config'
 
+// narrow = pengaturan khusus layar sempit (HP portrait):
+//   gain/max → seberapa jauh kamera mundur, dx → geser ke samping supaya adegan di tengah
 const VIEWS = {
-  '/':         { pos: [0, 34, 62],   look: [0, -1, 30] },
+  '/':         { pos: [0, 34, 62],   look: [0, -1, 30], narrow: { gain: 2.2, max: 2.9, dx: 4 } },
   '/projects': { pos: [-4, 12, -38], look: GALAXY_CENTER },
   '/writing':  { pos: [-70, 34, 52], look: WRITING_CENTER },
   '/cabinet':  { pos: [70, 26, 48],  look: SOLAR_CENTER },
@@ -15,6 +17,7 @@ export default function CameraRig({ path }) {
   const controls = useRef()
   const animating = useRef(true)
   const goal = useRef(new THREE.Vector3())
+  const aim = useRef(new THREE.Vector3())
   const width = useThree((s) => s.size.width)
 
   // meluncur ulang saat pindah halaman atau lebar layar berubah (misalnya HP diputar)
@@ -31,10 +34,14 @@ export default function CameraRig({ path }) {
 
     // layar sempit → mundurkan kamera supaya adegan tidak terpotong
     const aspect = size.width / size.height
-    const k = aspect < 1.2 ? Math.min(2, 1 + (1.2 - aspect) * 0.9) : 1
+    const narrow = aspect < 1.2
+    const gain = v.narrow?.gain ?? 0.9
+    const max = v.narrow?.max ?? 2
+    const k = narrow ? Math.min(max, 1 + (1.2 - aspect) * gain) : 1
+    const dx = narrow ? v.narrow?.dx ?? 0 : 0
 
     goal.current.set(
-      v.look[0] + (v.pos[0] - v.look[0]) * k,
+      dx + v.look[0] + (v.pos[0] - v.look[0]) * k,
       v.look[1] + (v.pos[1] - v.look[1]) * k,
       v.look[2] + (v.pos[2] - v.look[2]) * k
     )
@@ -43,11 +50,15 @@ export default function CameraRig({ path }) {
     camera.position.y = THREE.MathUtils.damp(camera.position.y, goal.current.y, speed, dt)
     camera.position.z = THREE.MathUtils.damp(camera.position.z, goal.current.z, speed, dt)
 
-    c.target.x = THREE.MathUtils.damp(c.target.x, v.look[0], speed, dt)
-    c.target.y = THREE.MathUtils.damp(c.target.y, v.look[1], speed, dt)
-    c.target.z = THREE.MathUtils.damp(c.target.z, v.look[2], speed, dt)
+    aim.current.set(v.look[0] + dx, v.look[1], v.look[2])
+    c.target.x = THREE.MathUtils.damp(c.target.x, aim.current.x, speed, dt)
+    c.target.y = THREE.MathUtils.damp(c.target.y, aim.current.y, speed, dt)
+    c.target.z = THREE.MathUtils.damp(c.target.z, aim.current.z, speed, dt)
 
-    if (camera.position.distanceTo(goal.current) < 0.02) animating.current = false
+    // berhenti hanya kalau posisi kamera DAN titik pandangnya sudah sampai
+    if (camera.position.distanceTo(goal.current) < 0.02 && c.target.distanceTo(aim.current) < 0.02) {
+      animating.current = false
+    }
   })
 
   return (
@@ -59,7 +70,7 @@ export default function CameraRig({ path }) {
       dampingFactor={0.08}
       rotateSpeed={0.5}
       minDistance={4}
-      maxDistance={140}   // dinaikkan karena kamera bisa mundur di layar HP
+      maxDistance={140}
       maxPolarAngle={Math.PI / 2 - 0.02}
       onStart={() => { animating.current = false }}
     />
