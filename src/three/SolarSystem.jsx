@@ -70,6 +70,80 @@ function createPlanetTexture(colors, banded = false) {
     return texture
 }
 
+function createSunTexture() {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1024
+    canvas.height = 512
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+
+    const { width, height } = canvas
+    const base = ctx.createLinearGradient(0, 0, 0, height)
+    base.addColorStop(0, '#e75a18')
+    base.addColorStop(0.22, '#ff9b24')
+    base.addColorStop(0.52, '#ffd44a')
+    base.addColorStop(0.78, '#ff9b24')
+    base.addColorStop(1, '#e75a18')
+    ctx.fillStyle = base
+    ctx.fillRect(0, 0, width, height)
+
+    // Granula konveksi: sel terang dan gelap kecil yang menyelimuti permukaan.
+    let seed = 7319
+    const random = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0
+        return seed / 4294967296
+    }
+    for (let i = 0; i < 2400; i++) {
+        const x = random() * width
+        const y = random() * height
+        const radius = 2 + random() * 10
+        const hot = random() > 0.43
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius)
+        gradient.addColorStop(0, hot ? 'rgba(255,247,151,0.8)' : 'rgba(188,48,9,0.52)')
+        gradient.addColorStop(0.48, hot ? 'rgba(255,190,48,0.42)' : 'rgba(235,89,13,0.3)')
+        gradient.addColorStop(1, 'rgba(255,119,24,0)')
+        ctx.fillStyle = gradient
+        ctx.beginPath()
+        ctx.arc(x, y, radius, 0, Math.PI * 2)
+        ctx.fill()
+    }
+
+    // Bintik matahari dengan inti gelap dan penumbra yang lebih lembut.
+    for (const [x, y, radius] of [[0.29, 0.38, 12], [0.72, 0.64, 8], [0.54, 0.22, 5]]) {
+        const cx = x * width
+        const cy = y * height
+        const penumbra = ctx.createRadialGradient(cx, cy, radius * 0.35, cx, cy, radius * 2.1)
+        penumbra.addColorStop(0, 'rgba(91,25,10,0.94)')
+        penumbra.addColorStop(0.42, 'rgba(148,42,10,0.82)')
+        penumbra.addColorStop(1, 'rgba(210,82,15,0)')
+        ctx.fillStyle = penumbra
+        ctx.beginPath()
+        ctx.ellipse(cx, cy, radius * 2.1, radius * 1.5, random() * Math.PI, 0, Math.PI * 2)
+        ctx.fill()
+    }
+
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = 8
+    return texture
+}
+
+function Sun() {
+    const mesh = useRef()
+    const texture = useMemo(() => createSunTexture(), [])
+
+    useFrame((_, dt) => {
+        if (mesh.current) mesh.current.rotation.y += dt * 0.035
+    })
+
+    return (
+        <mesh ref={mesh}>
+            <sphereGeometry args={[2.2, 96, 64]} />
+            <meshBasicMaterial map={texture || undefined} toneMapped={false} />
+        </mesh>
+    )
+}
+
 function OrbitRing({ radius }) {
     const points = useMemo(() => {
         const vertices = []
@@ -270,7 +344,6 @@ function Planet({ name, radius, size, colors, banded, period, rings, home, showL
                         <Html center style={{ pointerEvents: 'none' }}>
                             <div className={`planet-label ${home ? 'home' : ''}`}>
                                 {name}
-                                {home && <span>Our Planet !!</span>}
                             </div>
                         </Html>
                     )}
@@ -288,10 +361,7 @@ export default function SolarSystem({ active }) {
             <pointLight intensity={4} decay={0} color="#fff3d6" />
 
             {/* matahari */}
-            <mesh>
-                <sphereGeometry args={[2.2, 48, 48]} />
-                <meshBasicMaterial color="#ffd27a" />
-            </mesh>
+            <Sun />
             <Glow size={16} color="#ffb347" opacity={0.68} />
             <Glow size={7} color="#fff1c9" opacity={0.78} />
             <AsteroidBelt />
