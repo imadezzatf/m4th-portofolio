@@ -1,4 +1,4 @@
-import LensHud from './components/LensHud'
+import LensHud from './components/lensHud'
 import { useState, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Experience from './three/Experience'
