@@ -146,6 +146,7 @@ export const WRITING = {
       body: [
         "Two people from completely different worlds are often brought together by one simple thing they both love.",
         "Within a small room and scattered sheets of paper, a quiet belief begins to take shape: perhaps we are not truly alone when we are trying to make something of our own.",
+         { type: 'image', src: '/media/look.webp', },
         "But time always finds a way to test what we share, leading us down separate paths and leaving behind an emptiness that is difficult to put into words.",
         "In the end, we find ourselves sitting at the desk once again, continuing what was left unfinished—not to turn back time, but to preserve the memories that once grew there.",
         { type: 'image', src: '/media/struk.webp', caption: 'Sebuah cerita sederhana yang hangatnya tinggal lama setelah layar meredup' },
