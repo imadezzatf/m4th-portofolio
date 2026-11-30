@@ -128,7 +128,7 @@ function Block({ block }) {
 export function About() {
   return (
     <>
-      <Head title="about" />
+      <Head title="Hi, I'm Ezzat." />
       {ABOUT.paragraphs.map((t, i) => (
         <p key={i}>{t}</p>
       ))}

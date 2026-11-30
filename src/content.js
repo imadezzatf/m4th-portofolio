@@ -1,9 +1,9 @@
 export const ABOUT = {
   paragraphs: [
-    "Hi, I'm Ezzat! I build things for the web, and I get lost in the night sky when I should be sleeping.",
-    "This site is a small universe. Every page is a different corner of it: a cluster of galaxies, a solar system, a few orbits, and a bend in spacetime.",
-    "The scene behind this text is gravitational lensing. Light from a faraway galaxy gets bent by the gravity of a galaxy in front of it, so we see the same distant object in places it isn't. I like that idea: what you see depends on what stands in between.",
-    "Hide this text with the eye button (or press H) and drag around to explore.",
+    " I build things for the web and enjoy figuring things out along the way.",
+    "This is my little corner of the internet. A place to share what I make, what I'm learning, and the things that keep me curious.",
+    "I believe good things take time. So I'm here to learn, build, and get a little better with each step.",
+    "Take your time here. Hide this text with the eye button or press H, then drag around to explore.",
   ],
   links: [
     { label: 'email', href: 'https://mail.google.com/mail/?view=cm&to=imadezzatf@gmail.com' },
@@ -139,6 +139,18 @@ export const WRITING = {
         { type: 'image', src: '/media/cabinet/cat.webp', caption: 'namanya pesek ges dia plenger bgt asli dah' },
       ],
     },
+    {
+      slug: 'Four-Panel Story',
+      title: 'Four-Panel Story',
+      date: 'November 29, 2026',
+      body: [
+        "Two people from completely different worlds are often brought together by one simple thing they both love.",
+        "Within a small room and scattered sheets of paper, a quiet belief begins to take shape: perhaps we are not truly alone when we are trying to make something of our own.",
+        "But time always finds a way to test what we share, leading us down separate paths and leaving behind an emptiness that is difficult to put into words.",
+        "In the end, we find ourselves sitting at the desk once again, continuing what was left unfinished—not to turn back time, but to preserve the memories that once grew there.",
+        { type: 'image', src: '/media/struk.webp', caption: 'Sebuah cerita sederhana yang hangatnya tinggal lama setelah layar meredup' },
+      ],
+    },
   ],
 }
 
@@ -217,6 +229,6 @@ export const CABINET = {
     },
     { kind: 'song', title: 'Telepatia', by: 'Kali Uchis', itunes: 'Telepatia Kali Uchis' },
 
-    {kind: 'film', title: 'ao haru ride', by: 'Io Sakisaka', cover: '/media/cabinet/Ao_Haru_Ride.webp', link: 'https://id.wikipedia.org/wiki/Blue_Spring_Ride'},
+    { kind: 'film', title: 'ao haru ride', by: 'Io Sakisaka', cover: '/media/cabinet/Ao_Haru_Ride.webp', link: 'https://id.wikipedia.org/wiki/Blue_Spring_Ride' },
   ],
 }
