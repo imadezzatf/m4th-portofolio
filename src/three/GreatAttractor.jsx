@@ -136,7 +136,7 @@ function NebulaClouds({ textures }) {
 }
 
 function makeStreams() {
-  return STREAMS.map((stream) => {
+  const mainStreams = STREAMS.map((stream) => {
     const points = stream.nodes.map((name) => new THREE.Vector3(...NODES[name]))
     // Give each filament a soft bend so the web reads as a flow field, not a diagram.
     const smooth = points.map((point, i) => {
@@ -146,6 +146,38 @@ function makeStreams() {
     })
     return { ...stream, curve: new THREE.CatmullRomCurve3(smooth) }
   })
+
+  // Fine tendrils fan out from the attractor like the long galaxy filaments
+  // in deep field maps. Fixed seed keeps the web stable between renders.
+  let seed = 60217
+  const random = () => {
+    seed = (seed * 16807) % 2147483647
+    return (seed - 1) / 2147483646
+  }
+  const tendrils = Array.from({ length: 34 }, (_, index) => {
+    const angle = (index / 34) * Math.PI * 2 + (random() - 0.5) * 0.24
+    const radius = 15 + random() * 13
+    const lift = (random() - 0.5) * 13
+    const origin = new THREE.Vector3(
+      NODES.attractor[0] + (random() - 0.5) * 2.2,
+      NODES.attractor[1] + (random() - 0.5) * 1.8,
+      NODES.attractor[2] + (random() - 0.5) * 1.6
+    )
+    const end = origin.clone().add(new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius * 0.68 + lift, (random() - 0.5) * 5))
+    const bend = (random() - 0.5) * 8
+    const middleA = origin.clone().lerp(end, 0.34).add(new THREE.Vector3(-Math.sin(angle) * bend, Math.cos(angle) * bend, (random() - 0.5) * 4))
+    const middleB = origin.clone().lerp(end, 0.72).add(new THREE.Vector3(Math.sin(angle) * bend * 0.48, -Math.cos(angle) * bend * 0.48, (random() - 0.5) * 3))
+    const color = random() > 0.66 ? '#f0bd83' : random() > 0.5 ? '#b5a0e9' : '#a6b8e4'
+    return {
+      nodes: ['attractor'],
+      color,
+      width: 0.38 + random() * 0.22,
+      wisp: true,
+      curve: new THREE.CatmullRomCurve3([origin, middleA, middleB, end]),
+    }
+  })
+
+  return [...mainStreams, ...tendrils]
 }
 
 function makeWebParticles(streams) {
@@ -154,7 +186,7 @@ function makeWebParticles(streams) {
     seed = (seed * 16807) % 2147483647
     return (seed - 1) / 2147483646
   }
-  const count = 48000
+  const count = 72000
   const positions = new Float32Array(count * 3)
   const colors = new Float32Array(count * 3)
   const gold = new THREE.Color('#f1b979')
@@ -163,7 +195,7 @@ function makeWebParticles(streams) {
   const color = new THREE.Color()
 
   for (let i = 0; i < count; i++) {
-    if (i < 40500) {
+    if (i < 62000) {
       const stream = streams[Math.floor(random() * streams.length)]
       const t = random()
       const point = stream.curve.getPointAt(t)
@@ -312,8 +344,8 @@ export default function GreatAttractor({ active }) {
           points={stream.curve.getPoints(100)}
           color={stream.color}
           transparent
-          opacity={index === 0 ? 0.52 : 0.2}
-          lineWidth={index === 0 ? 1.35 : 0.8}
+          opacity={stream.wisp ? 0.13 : (index === 0 ? 0.52 : 0.2)}
+          lineWidth={stream.wisp ? 0.7 : (index === 0 ? 1.35 : 0.8)}
         />
       ))}
       <FlowParticles streams={streams} active={active} />

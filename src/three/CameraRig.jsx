@@ -7,8 +7,8 @@ import { GALAXY_CENTER, SOLAR_CENTER, WRITING_CENTER } from '../config'
 // narrow = pengaturan khusus layar sempit (HP portrait):
 //   gain/max → seberapa jauh kamera mundur, dx → geser ke samping supaya adegan di tengah
 const VIEWS = {
-  '/':         { pos: [0, 18, 76],   look: [0, 8, 40], narrow: { pos: [0, 18, 84], look: [0, 8, 40], roll: true } },
-  '/projects': { pos: [-4, 12, -38], look: GALAXY_CENTER, narrow: { roll: true } },
+  '/':         { pos: [0, 18, 76],   look: [0, 8, 40], narrow: { pos: [0, 18, 84], look: [0, 8, 40], zoom: 2.4 } },
+  '/projects': { pos: [-4, 12, -38], look: GALAXY_CENTER, narrow: { gain: 3.2, max: 3.4 } },
   '/writing':  { pos: [-70, 34, 52], look: WRITING_CENTER },
   '/cabinet':  { pos: [70, 26, 48],  look: SOLAR_CENTER },
 }
@@ -44,11 +44,13 @@ export default function CameraRig({ path }) {
       : base
     const gain = base.narrow?.gain ?? 0.9
     const max = base.narrow?.max ?? 2
-    const k = isNarrow && !base.narrow?.pos ? Math.min(max, 1 + (1.2 - aspect) * gain) : 1
-    const dx = isNarrow && !base.narrow?.pos ? base.narrow?.dx ?? 0 : 0
+    const k = isNarrow
+      ? (base.narrow?.zoom ?? Math.min(max, 1 + (1.2 - aspect) * gain))
+      : 1
+    const dx = isNarrow ? base.narrow?.dx ?? 0 : 0
 
-    // Put wide scenes along the phone's tall axis so their key parts fit.
-    camera.up.set(isNarrow && base.narrow?.roll ? 1 : 0, isNarrow && base.narrow?.roll ? 0 : 1, 0)
+    // Keep the scene upright in portrait orientation on phones.
+    camera.up.set(0, 1, 0)
 
     goal.current.set(
       dx + v.look[0] + (v.pos[0] - v.look[0]) * k,
@@ -80,7 +82,7 @@ export default function CameraRig({ path }) {
       dampingFactor={0.08}
       rotateSpeed={0.5}
       minDistance={narrow ? (isProjects ? 32 : 28) : (isProjects ? 23 : 28)}
-      maxDistance={narrow ? 78 : (isProjects ? 48 : 72)}
+      maxDistance={narrow ? 130 : (isProjects ? 48 : 72)}
       maxPolarAngle={Math.PI / 2 - 0.02}
       onStart={() => { animating.current = false }}
     />
