@@ -7,8 +7,8 @@ import { GALAXY_CENTER, SOLAR_CENTER, WRITING_CENTER } from '../config'
 // narrow = pengaturan khusus layar sempit (HP portrait):
 //   gain/max → seberapa jauh kamera mundur, dx → geser ke samping supaya adegan di tengah
 const VIEWS = {
-  '/':         { pos: [0, 34, 62],   look: [0, -1, 30], narrow: { gain: 2.2, max: 2.9, dx: 4 } },
-  '/projects': { pos: [-4, 12, -38], look: GALAXY_CENTER },
+  '/':         { pos: [0, 18, 76],   look: [0, 8, 40], narrow: { pos: [0, 18, 84], look: [0, 8, 40], roll: true } },
+  '/projects': { pos: [-4, 12, -38], look: GALAXY_CENTER, narrow: { roll: true } },
   '/writing':  { pos: [-70, 34, 52], look: WRITING_CENTER },
   '/cabinet':  { pos: [70, 26, 48],  look: SOLAR_CENTER },
 }
@@ -19,26 +19,36 @@ export default function CameraRig({ path }) {
   const goal = useRef(new THREE.Vector3())
   const aim = useRef(new THREE.Vector3())
   const width = useThree((s) => s.size.width)
+  const height = useThree((s) => s.size.height)
+  const aspect = width / height
+  const narrow = aspect < 1.2
+  const isProjects = path === '/projects'
 
   // meluncur ulang saat pindah halaman atau lebar layar berubah (misalnya HP diputar)
   useEffect(() => {
     animating.current = true
-  }, [path, width])
+  }, [path, width, height])
 
   useFrame(({ camera, size }, dt) => {
     const c = controls.current
     if (!c || !animating.current) return
 
-    const v = VIEWS[path] ?? VIEWS['/']
+    const base = VIEWS[path] ?? VIEWS['/']
     const speed = 2.5
 
     // layar sempit → mundurkan kamera supaya adegan tidak terpotong
     const aspect = size.width / size.height
-    const narrow = aspect < 1.2
-    const gain = v.narrow?.gain ?? 0.9
-    const max = v.narrow?.max ?? 2
-    const k = narrow ? Math.min(max, 1 + (1.2 - aspect) * gain) : 1
-    const dx = narrow ? v.narrow?.dx ?? 0 : 0
+    const isNarrow = aspect < 1.2
+    const v = narrow && base.narrow?.pos
+      ? { ...base, pos: base.narrow.pos, look: base.narrow.look }
+      : base
+    const gain = base.narrow?.gain ?? 0.9
+    const max = base.narrow?.max ?? 2
+    const k = isNarrow && !base.narrow?.pos ? Math.min(max, 1 + (1.2 - aspect) * gain) : 1
+    const dx = isNarrow && !base.narrow?.pos ? base.narrow?.dx ?? 0 : 0
+
+    // Put wide scenes along the phone's tall axis so their key parts fit.
+    camera.up.set(isNarrow && base.narrow?.roll ? 1 : 0, isNarrow && base.narrow?.roll ? 0 : 1, 0)
 
     goal.current.set(
       dx + v.look[0] + (v.pos[0] - v.look[0]) * k,
@@ -69,8 +79,8 @@ export default function CameraRig({ path }) {
       enableDamping
       dampingFactor={0.08}
       rotateSpeed={0.5}
-      minDistance={4}
-      maxDistance={140}
+      minDistance={narrow ? (isProjects ? 32 : 28) : (isProjects ? 23 : 28)}
+      maxDistance={narrow ? 78 : (isProjects ? 48 : 72)}
       maxPolarAngle={Math.PI / 2 - 0.02}
       onStart={() => { animating.current = false }}
     />
