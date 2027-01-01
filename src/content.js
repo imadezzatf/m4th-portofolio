@@ -1,9 +1,9 @@
 export const ABOUT = {
   paragraphs: [
-    " I build things for the web and enjoy figuring things out along the way.",
-    "This is my little corner of the internet. A place to share what I make, what I'm learning, and the things that keep me curious.",
-    "I believe good things take time. So I'm here to learn, build, and get a little better with each step.",
-    "Take your time here. Hide this text with the eye button or press H, then drag around to explore.",
+    " i build things for the web. some of it works, some doesn't. the rest i keep as lessons.",
+  "here i leave work, notes, and a few things i haven't found answers for yet. not everything is finished. not everything needs explaining.",
+    "i'm not chasing anything fast. some things only arrive by waiting.",
+    "h: hide text. drag to explore.",
   ],
   links: [
     { label: 'email', href: 'https://mail.google.com/mail/?view=cm&to=imadezzatf@gmail.com' },
@@ -59,8 +59,6 @@ export const WRITING = {
         "For a long time I waited until things were ready before showing them to anyone. Ready never came.",
         "So I tried the opposite: ship something small, imperfect, and tell people about it. The first few posts were embarrassing. They were also the first time anyone gave me feedback that actually helped.",
         "Building in public is not about an audience. It is about making it a little harder to quietly give up.",
-        { type: 'image', src: '/media/cabinet/self.webp', caption: 'computer network' },
-
       ],
     },
     {
